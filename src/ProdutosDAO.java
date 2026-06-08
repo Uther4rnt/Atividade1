@@ -13,6 +13,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.ResultSet;
 import java.util.ArrayList;
+import javax.swing.JOptionPane;
 
 
 public class ProdutosDAO {
@@ -77,11 +78,62 @@ public class ProdutosDAO {
         }
     }
     return listagem;
-
+    }
+    public void venderProduto(int id) {
+    conn = new conectaDAO().connectDB();
+    String sql = "UPDATE produtos SET status = 'Vendido' WHERE id = ?";
+    
+    try {
+        prep = conn.prepareStatement(sql);
+        prep.setInt(1, id);
+        prep.executeUpdate();
+        JOptionPane.showMessageDialog(null, "Produto vendido com sucesso!");
+    } catch (SQLException erro) {
+        System.out.println("Erro ao vender produto:");
+        erro.printStackTrace();
+    } finally {
+        try {
+            if (prep != null) prep.close();
+            if (conn != null) conn.close();
+        } catch (SQLException e) {
+            System.out.println("Erro ao fechar conexões: " + e.getMessage());
+        }
+    }
+}
+public ArrayList<ProdutosDTO> listarProdutosVendidos() {
+    ArrayList<ProdutosDTO> listagemVendidos = new ArrayList<>();
+    conn = new conectaDAO().connectDB();
+    String sql = "SELECT * FROM produtos WHERE status = 'Vendido'";
+    
+    try {
+        prep = conn.prepareStatement(sql);
+        resultSet = prep.executeQuery();
+        
+        while (resultSet.next()) {
+            ProdutosDTO produto = new ProdutosDTO();
+            produto.setId(resultSet.getInt("id"));
+            produto.setNome(resultSet.getString("nome"));
+            produto.setValor(resultSet.getInt("valor"));
+            produto.setStatus(resultSet.getString("status"));
+            listagemVendidos.add(produto);
+        }
+    } catch (SQLException erro) {
+        System.out.println("Erro ao listar produtos vendidos:");
+        erro.printStackTrace();
+    } finally {
+        try {
+            if (resultSet != null) resultSet.close();
+            if (prep != null) prep.close();
+            if (conn != null) conn.close();
+        } catch (SQLException e) {
+            System.out.println("Erro ao fechar conexões: " + e.getMessage());
+        }
+    }
+    return listagemVendidos;
+}
     }
     
     
     
         
-}
 
